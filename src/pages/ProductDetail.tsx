@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Maximize2, Play, ShoppingBag, Truck, ShieldCheck, X, Share2 } from "lucide-react";
+import { ArrowLeft, Maximize2, Play, ShoppingCart, Truck, ShieldCheck, X, Share2 } from "lucide-react";
 import { useProducts } from "@/context/ProductContext";
 import { useCart } from "@/context/CartContext";
 import { Button } from "@/components/ui/button";
@@ -163,7 +163,7 @@ const ProductDetail = () => {
                 </span>
               )}
               {!mediaOverride && colors[selectedColor] && (
-                <span className="absolute bottom-3 left-3 z-10 bg-background/85 backdrop-blur-sm text-foreground text-[10px] font-medium tracking-widest uppercase px-2.5 py-1 rounded-sm">
+                <span className="absolute bottom-3 left-3 z-10 bg-background/85 backdrop-blur-sm text-foreground text-[15px] font-medium tracking-widest uppercase px-3.5 py-1.5 rounded-sm">
                   {colors[selectedColor].name}
                 </span>
               )}
@@ -301,7 +301,7 @@ const ProductDetail = () => {
                 disabled={!CART_ENABLED}
                 className="w-full py-6 text-sm tracking-widest uppercase gap-2"
               >
-                <ShoppingBag className="w-4 h-4" /> Agregar al carrito
+                <ShoppingCart className="w-4 h-4" /> Agregar al carrito
               </Button>
               {!CART_ENABLED && (
                 <p className="text-xs text-muted-foreground text-center mt-2">
@@ -371,7 +371,7 @@ const ProductDetail = () => {
                   className="block max-w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)] md:max-w-[calc(100vw-6rem)] md:max-h-[calc(100vh-6rem)]"
                 />
                 {!mediaOverride && colors[selectedColor] && (
-                  <span className="absolute bottom-2 left-2 z-10 bg-background/85 backdrop-blur-sm text-foreground text-[10px] font-medium tracking-widest uppercase px-2.5 py-1 rounded-sm">
+                  <span className="absolute bottom-2 left-2 z-10 bg-background/85 backdrop-blur-sm text-foreground text-[15px] font-medium tracking-widest uppercase px-3.5 py-1.5 rounded-sm">
                     {colors[selectedColor].name}
                   </span>
                 )}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Plus, Share2 } from "lucide-react";
+import { Share2, ShoppingCart } from "lucide-react";
 import { Product, ProductColor, useCart } from "@/context/CartContext";
 import { productImageUrl } from "@/lib/images";
 import { CART_ENABLED } from "@/lib/config";
@@ -76,26 +76,6 @@ const ProductCard = ({ product, isNew = false }: { product: Product; isNew?: boo
             height={800}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
           />
-          {colors[selectedColor]?.stock !== 0 && (
-            <button
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                if (!CART_ENABLED) return;
-                const color = colors[selectedColor];
-                addToCart({ ...product, image: color?.image ?? product.image }, color?.name, color?.stock);
-              }}
-              disabled={!CART_ENABLED}
-              className={`absolute bottom-4 right-4 bg-foreground text-background p-3 rounded-full opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 ${
-                CART_ENABLED ? "hover:bg-primary" : "cursor-not-allowed opacity-0 group-hover:opacity-60"
-              }`}
-              aria-label={CART_ENABLED ? `Agregar ${product.name} al carrito` : "Compra no disponible por el momento"}
-              title={CART_ENABLED ? undefined : "Compra no disponible por el momento"}
-            >
-              <Plus className="w-4 h-4" />
-            </button>
-          )}
-
           {colors[activeColor] && (
             <span className="absolute bottom-3 left-3 z-10 bg-background/85 backdrop-blur-sm text-foreground text-[15px] font-medium tracking-widest uppercase px-3.5 py-1.5 rounded-sm">
               {colors[activeColor].name}
@@ -128,6 +108,26 @@ const ProductCard = ({ product, isNew = false }: { product: Product; isNew?: boo
             </div>
           )}
         </div>
+        {colors[selectedColor]?.stock !== 0 && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (!CART_ENABLED) return;
+              const color = colors[selectedColor];
+              addToCart({ ...product, image: color?.image ?? product.image }, color?.name, color?.stock);
+            }}
+            disabled={!CART_ENABLED}
+            className={`w-full flex items-center justify-center gap-2 py-3 text-xs font-medium tracking-widest uppercase bg-foreground text-background transition-colors ${
+              CART_ENABLED ? "hover:bg-primary" : "cursor-not-allowed opacity-60"
+            }`}
+            aria-label={CART_ENABLED ? `Agregar ${product.name} al carrito` : "Compra no disponible por el momento"}
+            title={CART_ENABLED ? undefined : "Compra no disponible por el momento"}
+          >
+            <ShoppingCart className="w-4 h-4" /> Agregar al carrito
+          </button>
+        )}
         <div className="p-4">
           <div className="flex items-center justify-between mb-1">
             <p className="text-xs tracking-widest uppercase text-muted-foreground">{product.categories.join(", ")}</p>
