@@ -27,10 +27,10 @@ const Header = () => {
 
   return (
     <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
-      <div className="hidden md:flex items-center justify-center divide-x divide-border bg-muted py-2 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 md:gap-0 md:divide-x divide-border bg-muted py-2 px-4 text-[11px] md:text-xs text-muted-foreground">
         {TOPBAR_ITEMS.map(({ icon: Icon, label }) => (
-          <span key={label} className="flex items-center gap-2 px-6">
-            <Icon className="w-3.5 h-3.5 text-primary" />
+          <span key={label} className="flex items-center gap-1.5 md:gap-2 md:px-6">
+            <Icon className="w-3 h-3 md:w-3.5 md:h-3.5 text-primary shrink-0" />
             {label}
           </span>
         ))}
