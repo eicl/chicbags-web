@@ -905,15 +905,15 @@ app.put("/api/delivery-corner-logos/:deliveryType", requireAuth, async (req, res
   res.json(mapDeliveryCornerLogo(rows[0]));
 });
 
-// Público (sin sesión): nombre a mostrar y visibilidad de cada tipo de
-// delivery — usado tanto por el <select> del registro de cliente por link
-// (filtra por visible) como por cualquier otra pantalla que solo necesita
-// resolver la etiqueta visible de un tipo ya elegido (sin filtrar). Los 6
-// tipos siempre, no solo los visibles. Sin el logo — es un detalle interno
-// de la etiqueta impresa, no hace falta exponerlo acá.
+// Público (sin sesión): nombre a mostrar, logo y visibilidad de cada tipo
+// de delivery — usado tanto por el <select> del registro de cliente por
+// link (filtra por visible) como por cualquier otra pantalla que solo
+// necesita resolver la etiqueta visible de un tipo ya elegido (sin
+// filtrar), y por la franja de confianza del Header (logos de los
+// visibles). Los 6 tipos siempre, no solo los visibles.
 app.get("/api/delivery-types", async (req, res) => {
-  const { rows } = await pool.query("SELECT delivery_type, display_name, visible FROM delivery_corner_logos ORDER BY delivery_type");
-  res.json(rows.map((r) => ({ deliveryType: r.delivery_type, displayName: r.display_name, visible: r.visible })));
+  const { rows } = await pool.query("SELECT delivery_type, display_name, image, visible FROM delivery_corner_logos ORDER BY delivery_type");
+  res.json(rows.map((r) => ({ deliveryType: r.delivery_type, displayName: r.display_name, image: r.image, visible: r.visible })));
 });
 
 const DELIVERY_MODE_REQUIRED = ["Shalom", "Olva"];

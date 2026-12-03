@@ -843,14 +843,16 @@ export const updateDeliveryCornerLogo = (
     body: JSON.stringify(data),
   }).then((res) => handle<DeliveryCornerLogo>(res));
 
-// Público (sin sesión) — nombre a mostrar y visibilidad de cada tipo de
-// delivery. Los 6 siempre, no solo los visibles (ver comentario del
+// Público (sin sesión) — nombre a mostrar, logo y visibilidad de cada tipo
+// de delivery. Los 6 siempre, no solo los visibles (ver comentario del
 // endpoint en server/index.js): sirve tanto para el <select> del registro
 // de cliente por link (que sí filtra por visible) como para resolver la
-// etiqueta de un tipo ya elegido en cualquier otra pantalla.
+// etiqueta de un tipo ya elegido en cualquier otra pantalla, y para los
+// logos de la franja de confianza del Header.
 export interface PublicDeliveryType {
   deliveryType: DeliveryType;
   displayName: string;
+  image: string;
   visible: boolean;
 }
 
