@@ -774,6 +774,10 @@ export interface AppSettings {
   // resto de mensajes (OTP, recuperar contraseña, confirmaciones desde
   // flujos públicos) siguen siempre automáticos.
   whatsappSemiAutomatic: boolean;
+  // Si está apagado, el registro de cliente por link (/registro-cliente) ya
+  // no pide validar el celular por código de WhatsApp — ni en el formulario
+  // ni en el servidor. No afecta "Crea tu cuenta" (register-account).
+  requireMobileVerification: boolean;
 }
 
 export const fetchSettings = (): Promise<AppSettings> =>

@@ -806,6 +806,7 @@ const mapSettings = (row) => ({
   paymentGatewayLogo: row.payment_gateway_logo,
   requireDeliveryReceipt: row.require_delivery_receipt,
   whatsappSemiAutomatic: row.whatsapp_semi_automatic,
+  requireMobileVerification: row.require_mobile_verification,
 });
 
 const getSettings = async () => {
@@ -820,7 +821,7 @@ app.get("/api/settings", async (req, res) => {
 app.put("/api/settings", requireAuth, async (req, res) => {
   const {
     maxItemDiscountPublic, maxItemDiscountAdmin, separationDays, nearSeparationDeadlineDays, paymentGatewayLogo,
-    requireDeliveryReceipt, whatsappSemiAutomatic,
+    requireDeliveryReceipt, whatsappSemiAutomatic, requireMobileVerification,
   } = req.body;
   if (typeof maxItemDiscountPublic !== "number" || !Number.isFinite(maxItemDiscountPublic) || maxItemDiscountPublic < 0) {
     return res.status(400).json({ error: "El descuento máximo del link público es inválido" });
@@ -837,10 +838,10 @@ app.put("/api/settings", requireAuth, async (req, res) => {
   const { rows } = await pool.query(
     `UPDATE settings SET max_item_discount_public = $1, max_item_discount_admin = $2, separation_days = $3,
        near_separation_deadline_days = $4, payment_gateway_logo = $5, require_delivery_receipt = $6,
-       whatsapp_semi_automatic = $7 WHERE id = 1 RETURNING *`,
+       whatsapp_semi_automatic = $7, require_mobile_verification = $8 WHERE id = 1 RETURNING *`,
     [
       maxItemDiscountPublic, maxItemDiscountAdmin, separationDays, nearSeparationDeadlineDays, (paymentGatewayLogo ?? "").trim(),
-      Boolean(requireDeliveryReceipt), Boolean(whatsappSemiAutomatic),
+      Boolean(requireDeliveryReceipt), Boolean(whatsappSemiAutomatic), Boolean(requireMobileVerification),
     ]
   );
   res.json(mapSettings(rows[0]));
@@ -1166,9 +1167,12 @@ app.post("/api/customers/register", async (req, res) => {
   const error = validateCustomer(req.body);
   if (error) return res.status(400).json({ error });
   const mobile = (req.body.mobile ?? "").toString().trim();
-  const { rows: verificationRows } = await pool.query("SELECT verified FROM mobile_verifications WHERE mobile = $1", [mobile]);
-  if (!verificationRows[0]?.verified) {
-    return res.status(400).json({ error: "Verifica tu celular con el código antes de registrarte" });
+  const { requireMobileVerification } = await getSettings();
+  if (requireMobileVerification) {
+    const { rows: verificationRows } = await pool.query("SELECT verified FROM mobile_verifications WHERE mobile = $1", [mobile]);
+    if (!verificationRows[0]?.verified) {
+      return res.status(400).json({ error: "Verifica tu celular con el código antes de registrarte" });
+    }
   }
   try {
     const row = await insertCustomer(req.body);

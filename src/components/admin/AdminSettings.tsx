@@ -26,6 +26,7 @@ const AdminSettings = () => {
   const [uploadingGatewayLogo, setUploadingGatewayLogo] = useState(false);
   const [requireDeliveryReceipt, setRequireDeliveryReceipt] = useState(true);
   const [whatsappSemiAutomatic, setWhatsappSemiAutomatic] = useState(false);
+  const [requireMobileVerification, setRequireMobileVerification] = useState(true);
 
   useEffect(() => {
     if (settings) {
@@ -36,6 +37,7 @@ const AdminSettings = () => {
       setPaymentGatewayLogo(settings.paymentGatewayLogo);
       setRequireDeliveryReceipt(settings.requireDeliveryReceipt);
       setWhatsappSemiAutomatic(settings.whatsappSemiAutomatic);
+      setRequireMobileVerification(settings.requireMobileVerification);
     }
   }, [settings]);
 
@@ -77,6 +79,7 @@ const AdminSettings = () => {
       paymentGatewayLogo,
       requireDeliveryReceipt,
       whatsappSemiAutomatic,
+      requireMobileVerification,
     });
   };
 
@@ -198,6 +201,22 @@ const AdminSettings = () => {
               API de Migo, abre WhatsApp con el mensaje ya armado para que lo mandes tú mismo con un clic. El resto
               de mensajes (código de verificación, recuperar contraseña, confirmaciones de registro/pedido) siguen
               siempre automáticos.
+            </span>
+          </span>
+        </label>
+
+        <label className="flex items-start gap-2 mb-6 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={requireMobileVerification}
+            onChange={(e) => setRequireMobileVerification(e.target.checked)}
+            className="mt-1"
+          />
+          <span>
+            <span className="text-sm block">Exigir verificación de celular en el registro de cliente</span>
+            <span className="text-xs text-muted-foreground block">
+              Aplica al link público de registro de cliente (/registro-cliente). Si se apaga, ya no se pide validar
+              el celular con el código de WhatsApp para registrarse. No afecta "Crea tu cuenta" desde el catálogo.
             </span>
           </span>
         </label>

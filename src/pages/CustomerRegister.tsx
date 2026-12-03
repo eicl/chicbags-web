@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import Header from "@/components/Header";
 import {
   registerCustomer, requestMobileVerification, confirmMobileVerification, lookupDni,
-  fetchDistricts, fetchAgencies, fetchDeliveryTypes, Customer, CustomerInput, DeliveryType, DeliveryMode,
+  fetchDistricts, fetchAgencies, fetchDeliveryTypes, fetchSettings, Customer, CustomerInput, DeliveryType, DeliveryMode,
 } from "@/lib/api";
 import { PERU_DEPARTMENTS, PERU_LOCATIONS, isLimaMetroProvince } from "@/lib/peru-locations";
 import { errorLabelClass, errorInputClass, cn } from "@/lib/utils";
@@ -110,6 +110,12 @@ const CustomerRegister = () => {
   const mobileVerified = verifiedMobile !== null && verifiedMobile === trimmedMobile;
   const codeSent = codeSentFor !== null && codeSentFor === trimmedMobile;
 
+  // Apagable desde Admin > Configuración (ver comentario en AppSettings) —
+  // por defecto (o mientras carga) se sigue exigiendo, igual que antes de
+  // que esto fuera configurable.
+  const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: fetchSettings });
+  const mobileVerificationRequired = settings?.requireMobileVerification !== false;
+
   const requestVerificationMutation = useMutation({
     mutationFn: () => requestMobileVerification(trimmedMobile),
     onSuccess: () => {
@@ -207,7 +213,7 @@ const CustomerRegister = () => {
     if (!form.firstName.trim()) missing.push("firstName");
     if (!form.paternalSurname.trim()) missing.push("paternalSurname");
     if (!form.mobile.trim()) missing.push("mobile");
-    else if (!mobileVerified) missing.push("mobileVerification");
+    else if (mobileVerificationRequired && !mobileVerified) missing.push("mobileVerification");
     if (!form.department) missing.push("department");
     if (!form.province) missing.push("province");
     if (!form.district.trim()) missing.push("district");
@@ -388,7 +394,7 @@ const CustomerRegister = () => {
                   placeholder="987654321"
                   className={cn("max-w-[12rem]", errorInputClass(hasError("mobile")))}
                 />
-                {mobileVerified ? (
+                {!mobileVerificationRequired ? null : mobileVerified ? (
                   <span className="shrink-0 inline-flex items-center gap-1.5 px-3 rounded-md bg-primary/10 text-primary text-sm whitespace-nowrap">
                     <CheckCircle2 className="w-4 h-4" /> Verificado
                   </span>
@@ -414,7 +420,7 @@ const CustomerRegister = () => {
                   </Button>
                 )}
               </div>
-              {codeSent && !mobileVerified && (
+              {mobileVerificationRequired && codeSent && !mobileVerified && (
                 <div className="mt-2 space-y-1.5">
                   <p className="text-xs text-muted-foreground">
                     Te enviamos un código de 4 dígitos por WhatsApp al {trimmedMobile}.

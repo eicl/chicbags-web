@@ -423,6 +423,13 @@ export const initSchema = async () => {
   // siempre automáticos, a propósito: no hay nadie del lado del negocio
   // presente en esos flujos para mandarlos a mano.
   await pool.query(`ALTER TABLE settings ADD COLUMN IF NOT EXISTS whatsapp_semi_automatic BOOLEAN NOT NULL DEFAULT false;`);
+  // Si se apaga, el registro de cliente por link (/registro-cliente) deja de
+  // pedir validar el celular por código de WhatsApp antes de registrarse —
+  // tanto en el formulario como en el servidor (ver POST
+  // /api/customers/register). Por defecto sigue exigiéndose, igual que
+  // antes de que esto fuera configurable; no afecta "Crea tu cuenta"
+  // (register-account), que es un flujo aparte.
+  await pool.query(`ALTER TABLE settings ADD COLUMN IF NOT EXISTS require_mobile_verification BOOLEAN NOT NULL DEFAULT true;`);
   await pool.query(`INSERT INTO settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;`);
   // Se siembra un logo de ejemplo solo si la fila sigue con el vacío por
   // defecto (nunca se pisa una elección real del usuario).
