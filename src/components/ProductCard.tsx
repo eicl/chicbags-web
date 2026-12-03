@@ -52,11 +52,11 @@ const ProductCard = ({ product, isNew = false }: { product: Product; isNew?: boo
                 e.stopPropagation();
                 shareProductLink(product.name, `${window.location.origin}/producto/${product.id}`);
               }}
-              className="p-2 rounded-full bg-background/80 text-foreground hover:bg-background transition-colors shadow-sm"
+              className="p-3 rounded-full bg-background/80 text-foreground hover:bg-background transition-colors shadow-sm"
               aria-label={`Compartir ${product.name}`}
               title="Compartir este producto"
             >
-              <Share2 className="w-4 h-4" />
+              <Share2 className="w-6 h-6" />
             </button>
           </div>
           {colors.length > 0 && (
@@ -83,7 +83,7 @@ const ProductCard = ({ product, isNew = false }: { product: Product; isNew?: boo
           )}
 
           {colors.length > 1 && (
-            <div className="absolute bottom-11 left-4 flex gap-2 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+            <div className="absolute bottom-16 left-4 flex gap-3 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
               {colors.map((color, index) => (
                 <button
                   key={color.name}
@@ -97,7 +97,7 @@ const ProductCard = ({ product, isNew = false }: { product: Product; isNew?: boo
                   aria-label={`Ver color ${color.name}${color.stock === 0 ? " (agotado)" : ""}`}
                   aria-pressed={selectedColor === index}
                   title={color.stock === 0 ? `${color.name} - Agotado` : color.name}
-                  className={`w-5 h-5 rounded-full border-2 transition-all ${
+                  className={`w-[30px] h-[30px] rounded-full border-2 transition-all ${
                     selectedColor === index
                       ? "border-primary scale-110"
                       : "border-background/70 hover:scale-105"
