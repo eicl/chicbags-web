@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useCart } from "@/context/CartContext";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
 import { motion, AnimatePresence } from "framer-motion";
-import { fetchDeliveryTypes, fetchPaymentCardLogos } from "@/lib/api";
+import { fetchDeliveryTypes, fetchPaymentCardLogos, fetchSettings } from "@/lib/api";
 import { productImageUrl } from "@/lib/images";
 
 const NAV_LINKS = [
@@ -29,7 +29,14 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { data: deliveryTypes = [] } = useQuery({ queryKey: ["deliveryTypes"], queryFn: fetchDeliveryTypes });
   const { data: cardLogos = [] } = useQuery({ queryKey: ["paymentCardLogos"], queryFn: fetchPaymentCardLogos });
-  const visibleDeliveryLogos = deliveryTypes.filter((d) => d.visible && d.image);
+  const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: fetchSettings });
+  // De los 3 "Motorizado" (mismo dibujo, solo cambia el color por tipo), en
+  // la franja pública solo se muestra el azul (Motorizado Cliente) como
+  // representante genérico — los otros dos quedan solo para la etiqueta
+  // impresa y el registro de cliente.
+  const visibleDeliveryLogos = deliveryTypes.filter(
+    (d) => d.visible && d.image && d.deliveryType !== "Motorizado Delivery" && d.deliveryType !== "Motorizado Express"
+  );
 
   return (
     <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
@@ -42,23 +49,25 @@ const Header = () => {
             </span>
           ))}
         </div>
-        {(visibleDeliveryLogos.length > 0 || cardLogos.length > 0) && (
-          <div className="flex flex-wrap items-center justify-center gap-2.5">
-            {visibleDeliveryLogos.map((d) => (
-              <img
-                key={d.deliveryType}
-                src={productImageUrl(d.image)}
-                alt={d.displayName || d.deliveryType}
-                title={d.displayName || d.deliveryType}
-                className="h-5 w-auto object-contain rounded-sm"
-              />
-            ))}
-            {visibleDeliveryLogos.length > 0 && cardLogos.length > 0 && <span className="w-px h-4 bg-border" />}
-            {cardLogos.map((logo) => (
-              <img key={logo.id} src={productImageUrl(logo.image)} alt="" className="h-4 w-auto object-contain" />
-            ))}
-          </div>
-        )}
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          {visibleDeliveryLogos.map((d) => (
+            <img
+              key={d.deliveryType}
+              src={productImageUrl(d.image)}
+              alt={d.displayName || d.deliveryType}
+              title={d.displayName || d.deliveryType}
+              className="h-5 w-auto object-contain rounded-sm"
+            />
+          ))}
+          {visibleDeliveryLogos.length > 0 && <span className="w-px h-4 bg-border" />}
+          <img src="/yape-logo.png" alt="Yape" title="Yape" className="h-5 w-auto object-contain rounded-sm" />
+          {cardLogos.map((logo) => (
+            <img key={logo.id} src={productImageUrl(logo.image)} alt="" className="h-4 w-auto object-contain" />
+          ))}
+          {settings?.paymentGatewayLogo && (
+            <img src={productImageUrl(settings.paymentGatewayLogo)} alt="Izipay" title="Izipay" className="h-4 w-auto object-contain" />
+          )}
+        </div>
       </div>
 
       <div className="container mx-auto flex items-center justify-between py-4 px-4 md:px-8">
