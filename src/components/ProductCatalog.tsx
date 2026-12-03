@@ -10,6 +10,15 @@ import ProductCard from "./ProductCard";
 const totalStock = (product: { colors?: { stock: number }[] }) =>
   (product.colors ?? []).reduce((sum, c) => sum + c.stock, 0);
 
+// Orden del catálogo: primero el resto de categorías (con stock), luego
+// Accesorios (con stock), y al final los agotados de cualquier categoría
+// — dentro de cada grupo se mantiene el criterio de más stock primero.
+const catalogSortGroup = (product: Product) => {
+  if (totalStock(product) === 0) return 2;
+  if (product.categories.includes("Accesorios")) return 1;
+  return 0;
+};
+
 // Misma búsqueda que el panel admin (AdminProducts.tsx): nombre, código,
 // marca y categorías.
 const matchesProduct = (product: Product, query: string) => {
@@ -33,7 +42,7 @@ const ProductCatalog = () => {
   const filtered = (activeCategory === "Todos" ? products : products.filter((p) => p.categories.includes(activeCategory)))
     .filter((p) => matchesProduct(p, query))
     .slice()
-    .sort((a, b) => totalStock(b) - totalStock(a));
+    .sort((a, b) => catalogSortGroup(a) - catalogSortGroup(b) || totalStock(b) - totalStock(a));
   const newestIds = new Set(
     products.slice().sort((a, b) => b.id - a.id).slice(0, 4).map((p) => p.id)
   );
