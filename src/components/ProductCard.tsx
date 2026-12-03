@@ -97,7 +97,7 @@ const ProductCard = ({ product, isNew = false }: { product: Product; isNew?: boo
           )}
 
           {colors[activeColor] && (
-            <span className="absolute bottom-3 left-3 z-10 bg-background/85 backdrop-blur-sm text-foreground text-[10px] font-medium tracking-widest uppercase px-2.5 py-1 rounded-sm">
+            <span className="absolute bottom-3 left-3 z-10 bg-background/85 backdrop-blur-sm text-foreground text-[15px] font-medium tracking-widest uppercase px-3.5 py-1.5 rounded-sm">
               {colors[activeColor].name}
             </span>
           )}
