@@ -828,6 +828,10 @@ export interface DeliveryCornerLogo {
   // clientes/pedidos ya registrados y en las reglas de negocio de
   // Lima/dirección/cobro, así que renombrar acá nunca las afecta.
   displayName: string;
+  // Texto descriptivo mostrado debajo del campo "Tipo de delivery" en el
+  // registro de cliente por link, cuando el cliente elige este tipo. Vacío
+  // = no se muestra nada.
+  description: string;
 }
 
 export const fetchDeliveryCornerLogos = (): Promise<DeliveryCornerLogo[]> =>
@@ -835,10 +839,11 @@ export const fetchDeliveryCornerLogos = (): Promise<DeliveryCornerLogo[]> =>
 
 // Parcial a propósito: la subida de logo solo manda { image }, el toggle de
 // visibilidad solo manda { visible }, el campo de nombre solo manda
-// { displayName } — el servidor conserva lo que no se mande.
+// { displayName }, el de descripción solo manda { description } — el
+// servidor conserva lo que no se mande.
 export const updateDeliveryCornerLogo = (
   deliveryType: DeliveryType,
-  data: Partial<Pick<DeliveryCornerLogo, "image" | "visible" | "displayName">>
+  data: Partial<Pick<DeliveryCornerLogo, "image" | "visible" | "displayName" | "description">>
 ): Promise<DeliveryCornerLogo> =>
   fetch(`${API_URL}/delivery-corner-logos/${encodeURIComponent(deliveryType)}`, {
     method: "PUT",
@@ -857,6 +862,7 @@ export interface PublicDeliveryType {
   deliveryType: DeliveryType;
   displayName: string;
   image: string;
+  description: string;
   visible: boolean;
 }
 

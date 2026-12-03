@@ -878,7 +878,13 @@ app.delete("/api/payment-card-logos/:id", requireAuth, async (req, res) => {
 // tipos, solo se edita cada uno), por eso PUT hace upsert en vez de haber
 // un POST/DELETE como en payment-card-logos.
 const DELIVERY_CORNER_LOGO_TYPES = ["Shalom", "Motorizado Express", "Motorizado Delivery", "Motorizado Cliente", "Olva", "Marvisur"];
-const mapDeliveryCornerLogo = (r) => ({ deliveryType: r.delivery_type, image: r.image, visible: r.visible, displayName: r.display_name });
+const mapDeliveryCornerLogo = (r) => ({
+  deliveryType: r.delivery_type,
+  image: r.image,
+  visible: r.visible,
+  displayName: r.display_name,
+  description: r.description,
+});
 
 app.get("/api/delivery-corner-logos", requireAuth, async (req, res) => {
   const { rows } = await pool.query("SELECT * FROM delivery_corner_logos ORDER BY delivery_type");
@@ -894,27 +900,39 @@ app.put("/api/delivery-corner-logos/:deliveryType", requireAuth, async (req, res
     return res.status(400).json({ error: "Tipo de delivery inválido" });
   }
   const { rows: existingRows } = await pool.query("SELECT * FROM delivery_corner_logos WHERE delivery_type = $1", [deliveryType]);
-  const existing = existingRows[0] ?? { image: "", visible: true, display_name: "" };
+  const existing = existingRows[0] ?? { image: "", visible: true, display_name: "", description: "" };
   const image = req.body.image !== undefined ? req.body.image.toString().trim() : existing.image;
   const visible = req.body.visible !== undefined ? Boolean(req.body.visible) : existing.visible;
   const displayName = req.body.displayName !== undefined ? req.body.displayName.toString().trim() : existing.display_name;
+  const description = req.body.description !== undefined ? req.body.description.toString().trim() : existing.description;
   const { rows } = await pool.query(
-    `INSERT INTO delivery_corner_logos (delivery_type, image, visible, display_name) VALUES ($1, $2, $3, $4)
-     ON CONFLICT (delivery_type) DO UPDATE SET image = $2, visible = $3, display_name = $4 RETURNING *`,
-    [deliveryType, image, visible, displayName]
+    `INSERT INTO delivery_corner_logos (delivery_type, image, visible, display_name, description) VALUES ($1, $2, $3, $4, $5)
+     ON CONFLICT (delivery_type) DO UPDATE SET image = $2, visible = $3, display_name = $4, description = $5 RETURNING *`,
+    [deliveryType, image, visible, displayName, description]
   );
   res.json(mapDeliveryCornerLogo(rows[0]));
 });
 
-// Público (sin sesión): nombre a mostrar, logo y visibilidad de cada tipo
-// de delivery — usado tanto por el <select> del registro de cliente por
-// link (filtra por visible) como por cualquier otra pantalla que solo
+// Público (sin sesión): nombre a mostrar, logo, descripción y visibilidad
+// de cada tipo de delivery — usado tanto por el <select> del registro de
+// cliente por link (filtra por visible; la descripción se muestra debajo
+// del campo al elegir un tipo) como por cualquier otra pantalla que solo
 // necesita resolver la etiqueta visible de un tipo ya elegido (sin
 // filtrar), y por la franja de confianza del Header (logos de los
 // visibles). Los 6 tipos siempre, no solo los visibles.
 app.get("/api/delivery-types", async (req, res) => {
-  const { rows } = await pool.query("SELECT delivery_type, display_name, image, visible FROM delivery_corner_logos ORDER BY delivery_type");
-  res.json(rows.map((r) => ({ deliveryType: r.delivery_type, displayName: r.display_name, image: r.image, visible: r.visible })));
+  const { rows } = await pool.query(
+    "SELECT delivery_type, display_name, image, description, visible FROM delivery_corner_logos ORDER BY delivery_type"
+  );
+  res.json(
+    rows.map((r) => ({
+      deliveryType: r.delivery_type,
+      displayName: r.display_name,
+      image: r.image,
+      description: r.description,
+      visible: r.visible,
+    }))
+  );
 });
 
 const DELIVERY_MODE_REQUIRED = ["Shalom", "Olva"];

@@ -477,11 +477,31 @@ export const initSchema = async () => {
   // las reglas de negocio de Lima/dirección/cobro); esto es solo la
   // etiqueta visible, editable las veces que haga falta sin ese riesgo.
   await pool.query(`ALTER TABLE delivery_corner_logos ADD COLUMN IF NOT EXISTS display_name TEXT NOT NULL DEFAULT '';`);
+  // Texto descriptivo por tipo de delivery, editable desde Admin > Tipos de
+  // delivery — se muestra debajo del campo "Tipo de delivery" en el registro
+  // de cliente público (/registro-cliente) cuando el cliente elige ese tipo.
+  // Vacío = no se muestra nada.
+  await pool.query(`ALTER TABLE delivery_corner_logos ADD COLUMN IF NOT EXISTS description TEXT NOT NULL DEFAULT '';`);
   await pool.query(`
     INSERT INTO delivery_corner_logos (delivery_type) VALUES
       ('Shalom'), ('Motorizado Express'), ('Motorizado Delivery'), ('Motorizado Cliente'), ('Olva'), ('Marvisur')
     ON CONFLICT (delivery_type) DO NOTHING;
   `);
+  // Antes eran textos fijos en CustomerRegister.tsx — se siembran acá como
+  // punto de partida editable, solo si la fila sigue con el vacío por
+  // defecto (nunca se pisa una edición real del usuario).
+  await pool.query(
+    `UPDATE delivery_corner_logos SET description = $2 WHERE delivery_type = $1 AND description = ''`,
+    ["Motorizado Express", "Para saber el costo de tu envío, cotiza indicando tu ubicación actual."]
+  );
+  await pool.query(
+    `UPDATE delivery_corner_logos SET description = $2 WHERE delivery_type = $1 AND description = ''`,
+    ["Motorizado Delivery", "Entregas al día siguiente en el rango horario de 11:00 AM a 9:00 PM. Envía tu ubicación actual."]
+  );
+  await pool.query(
+    `UPDATE delivery_corner_logos SET description = $2 WHERE delivery_type = $1 AND description = ''`,
+    ["Motorizado Cliente", "Tú envías a tu propio motorizado a recoger el pedido en nuestro punto de atención en Lima — no hace falta dirección de entrega."]
+  );
 
   // Título y descripción que se muestran al compartir cada link (ej. por
   // WhatsApp) — editables desde el panel. La imagen y a qué ruta aplica

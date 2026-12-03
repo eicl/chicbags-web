@@ -11,15 +11,17 @@ const DeliveryLogoCard = ({ logo }: { logo: DeliveryCornerLogo }) => {
   const queryClient = useQueryClient();
   const [uploading, setUploading] = useState(false);
   const [displayName, setDisplayName] = useState(logo.displayName);
+  const [description, setDescription] = useState(logo.description);
 
   const mutation = useMutation({
-    mutationFn: (data: Partial<Pick<DeliveryCornerLogo, "image" | "visible" | "displayName">>) => updateDeliveryCornerLogo(logo.deliveryType, data),
+    mutationFn: (data: Partial<Pick<DeliveryCornerLogo, "image" | "visible" | "displayName" | "description">>) =>
+      updateDeliveryCornerLogo(logo.deliveryType, data),
     onSuccess: () => {
       toast.success("Guardado");
       queryClient.invalidateQueries({ queryKey: ["deliveryCornerLogos"] });
       // También lo usan CustomerRegister.tsx/AdminOrders.tsx/etc. vía el
       // endpoint público — sin invalidar esto, seguirían mostrando el
-      // nombre viejo hasta el próximo refetch natural.
+      // nombre/descripción viejos hasta el próximo refetch natural.
       queryClient.invalidateQueries({ queryKey: ["deliveryTypes"] });
     },
     onError: (err: unknown) => toast.error(err instanceof Error ? err.message : "No se pudo guardar"),
@@ -78,6 +80,29 @@ const DeliveryLogoCard = ({ logo }: { logo: DeliveryCornerLogo }) => {
             variant="outline"
             onClick={() => mutation.mutate({ displayName })}
             disabled={mutation.isPending || displayName === logo.displayName}
+          >
+            <Save className="w-3.5 h-3.5" />
+          </Button>
+        </div>
+      </div>
+      <div className="pt-2 border-t border-border">
+        <label className="text-xs text-muted-foreground mb-1 block">
+          Texto descriptivo (se muestra en /registro-cliente al elegir este tipo)
+        </label>
+        <div className="flex items-start gap-2">
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Ej: Entregas al día siguiente en el rango horario de 11:00 AM a 9:00 PM."
+            rows={2}
+            className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 resize-none"
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            className="shrink-0"
+            onClick={() => mutation.mutate({ description })}
+            disabled={mutation.isPending || description === logo.description}
           >
             <Save className="w-3.5 h-3.5" />
           </Button>

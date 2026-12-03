@@ -278,6 +278,9 @@ const CustomerRegister = () => {
   const { data: deliveryTypesConfig } = useQuery({ queryKey: ["deliveryTypes"], queryFn: fetchDeliveryTypes });
   const visibleDeliveryTypes = deliveryTypesConfig?.filter((d) => d.visible).map((d) => d.deliveryType);
   const deliveryTypeLabel = useDeliveryTypeLabel();
+  // Editable desde Admin > Tipos de delivery — se muestra debajo del campo
+  // al elegir ese tipo (ver más abajo, junto al select).
+  const selectedDeliveryTypeDescription = deliveryTypesConfig?.find((d) => d.deliveryType === form.deliveryType)?.description;
   const availableDeliveryTypes = DELIVERY_TYPES.filter(
     (t) =>
       (isLimaMetroProvince(form.province) || !LIMA_ONLY_DELIVERY_TYPES.includes(t) || t === form.deliveryType) &&
@@ -608,22 +611,10 @@ const CustomerRegister = () => {
                   Fuera de Lima o Callao solo hay envío por agencia (Shalom, Olva o Marvisur).
                 </p>
               )}
-              {form.deliveryType === "Motorizado Express" && (
+              {selectedDeliveryTypeDescription && (
                 <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
                   <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                  Para saber el costo de tu envío, cotiza indicando tu ubicación actual.
-                </p>
-              )}
-              {form.deliveryType === "Motorizado Delivery" && (
-                <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
-                  <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                  Entregas al día siguiente en el rango horario de 11:00 AM a 9:00 PM. Envía tu ubicación actual.
-                </p>
-              )}
-              {form.deliveryType === "Motorizado Cliente" && (
-                <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
-                  <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                  Tú envías a tu propio motorizado a recoger el pedido en nuestro punto de atención en Lima — no hace falta dirección de entrega.
+                  {selectedDeliveryTypeDescription}
                 </p>
               )}
             </div>
