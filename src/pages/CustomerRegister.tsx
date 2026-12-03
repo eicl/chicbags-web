@@ -612,8 +612,8 @@ const CustomerRegister = () => {
                 </p>
               )}
               {selectedDeliveryTypeDescription && (
-                <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
-                  <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                <p className="mt-2 flex items-start gap-1.5 text-base text-muted-foreground">
+                  <Info className="w-4 h-4 shrink-0 mt-0.5" />
                   {selectedDeliveryTypeDescription}
                 </p>
               )}
