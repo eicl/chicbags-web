@@ -81,32 +81,6 @@ const ProductCard = ({ product, isNew = false }: { product: Product; isNew?: boo
               {colors[activeColor].name}
             </span>
           )}
-
-          {colors.length > 1 && (
-            <div className="absolute bottom-16 left-4 flex gap-3 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
-              {colors.map((color, index) => (
-                <button
-                  key={color.name}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setSelectedColor(index);
-                  }}
-                  onMouseEnter={() => setHoveredColor(index)}
-                  onMouseLeave={() => setHoveredColor(null)}
-                  aria-label={`Ver color ${color.name}${color.stock === 0 ? " (agotado)" : ""}`}
-                  aria-pressed={selectedColor === index}
-                  title={color.stock === 0 ? `${color.name} - Agotado` : color.name}
-                  className={`w-[30px] h-[30px] rounded-full border-2 transition-all ${
-                    selectedColor === index
-                      ? "border-primary scale-110"
-                      : "border-background/70 hover:scale-105"
-                  } ${color.stock === 0 ? "opacity-40" : ""}`}
-                  style={{ backgroundColor: color.hex }}
-                />
-              ))}
-            </div>
-          )}
         </div>
         {colors[selectedColor]?.stock !== 0 && (
           <button
@@ -127,6 +101,29 @@ const ProductCard = ({ product, isNew = false }: { product: Product; isNew?: boo
           >
             <ShoppingCart className="w-4 h-4" /> Agregar al carrito
           </button>
+        )}
+        {colors.length > 1 && (
+          <div className="flex items-center justify-center gap-3 py-3 border-b border-border">
+            {colors.map((color, index) => (
+              <button
+                key={color.name}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setSelectedColor(index);
+                }}
+                onMouseEnter={() => setHoveredColor(index)}
+                onMouseLeave={() => setHoveredColor(null)}
+                aria-label={`Ver color ${color.name}${color.stock === 0 ? " (agotado)" : ""}`}
+                aria-pressed={selectedColor === index}
+                title={color.stock === 0 ? `${color.name} - Agotado` : color.name}
+                className={`w-[30px] h-[30px] rounded-full border-2 transition-all ${
+                  selectedColor === index ? "border-primary scale-110" : "border-border hover:scale-105"
+                } ${color.stock === 0 ? "opacity-40" : ""}`}
+                style={{ backgroundColor: color.hex }}
+              />
+            ))}
+          </div>
         )}
         <div className="p-4">
           <div className="flex items-center justify-between mb-1">
