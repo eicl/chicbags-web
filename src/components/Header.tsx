@@ -71,10 +71,12 @@ const Header = () => {
       </div>
 
       <div className="container mx-auto flex items-center justify-between py-4 px-4 md:px-8">
-        <h1 className="flex items-center gap-2 text-2xl md:text-3xl font-semibold tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
-          <img src="/chicBags.jpeg" alt="ChicBags" className="w-12 h-12 md:w-14 md:h-14 rounded-full object-cover" />
-          ChicBags
-        </h1>
+        <Link to="/">
+          <h1 className="flex items-center gap-2 text-2xl md:text-3xl font-semibold tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+            <img src="/chicBags.jpeg" alt="ChicBags" className="w-12 h-12 md:w-14 md:h-14 rounded-full object-cover" />
+            ChicBags
+          </h1>
+        </Link>
         <nav className="hidden md:flex gap-8 text-sm tracking-widest uppercase text-muted-foreground">
           {NAV_LINKS.map((link) =>
             isRouteLink(link.href) ? (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Mail, Phone, MapPin, Send } from "lucide-react";
+import { MessageCircle, MapPin, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -30,24 +30,20 @@ const ContactSection = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-4xl mx-auto">
         <div className="space-y-8">
-          <div className="flex items-start gap-4">
+          <a
+            href="https://wa.me/51914104629"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-start gap-4 hover:opacity-80 transition-opacity"
+          >
             <div className="p-3 rounded-full bg-muted">
-              <Mail className="w-5 h-5 text-foreground" />
+              <MessageCircle className="w-5 h-5 text-foreground" />
             </div>
             <div>
-              <h3 className="font-medium text-foreground mb-1">Email</h3>
-              <p className="text-sm text-muted-foreground">edwinceslev@gmail.com</p>
-            </div>
-          </div>
-          <div className="flex items-start gap-4">
-            <div className="p-3 rounded-full bg-muted">
-              <Phone className="w-5 h-5 text-foreground" />
-            </div>
-            <div>
-              <h3 className="font-medium text-foreground mb-1">Teléfono</h3>
+              <h3 className="font-medium text-foreground mb-1">WhatsApp</h3>
               <p className="text-sm text-muted-foreground">+51 914104629</p>
             </div>
-          </div>
+          </a>
           <div className="flex items-start gap-4">
             <div className="p-3 rounded-full bg-muted">
               <MapPin className="w-5 h-5 text-foreground" />
