@@ -212,6 +212,26 @@ export const initSchema = async () => {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
   `);
+  // Valoración de un producto en particular (a diferencia de "reviews", que
+  // es una sola por cliente para la tienda en general) — se llena desde un
+  // link público (/resena-producto/:customerId/:productId) que se le manda
+  // al cliente por WhatsApp una vez que ya recibió su pedido, sin necesidad
+  // de que tenga cuenta ni sesión iniciada (ver POST /api/product-reviews,
+  // que valida que el cliente sí tenga ese producto en un pedido ya
+  // entregado antes de aceptar la valoración). Un cliente solo puede dejar
+  // una por producto — si reenvía el link y cambia su calificación, se
+  // actualiza la que ya tenía.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS product_reviews (
+      id SERIAL PRIMARY KEY,
+      customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+      product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+      rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+      comment TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      UNIQUE (customer_id, product_id)
+    );
+  `);
   await pool.query(`
     CREATE TABLE IF NOT EXISTS agencies (
       id SERIAL PRIMARY KEY,

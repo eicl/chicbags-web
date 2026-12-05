@@ -13,6 +13,7 @@ import { productImageUrl } from "@/lib/images";
 import { CART_ENABLED } from "@/lib/config";
 import { sortColors } from "@/lib/colors";
 import { shareProductLink } from "@/lib/share";
+import ProductReviews from "@/components/ProductReviews";
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -338,6 +339,7 @@ const ProductDetail = () => {
             </div>
           </div>
         )}
+        <ProductReviews productId={product.id} />
       </div>
 
       <AnimatePresence>

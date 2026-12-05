@@ -1470,6 +1470,101 @@ app.post("/api/reviews", requireCustomerAuth, async (req, res) => {
   res.status(201).json(mapReview(withName[0]));
 });
 
+const mapProductReview = (row) => ({
+  id: row.id,
+  customerId: row.customer_id,
+  customerName: `${row.first_name} ${(row.paternal_surname ?? "").charAt(0)}${row.paternal_surname ? "." : ""}`.trim(),
+  productId: row.product_id,
+  rating: row.rating,
+  comment: row.comment,
+  createdAt: row.created_at,
+});
+
+// El cliente solo puede valorar un producto que de verdad le hayan
+// entregado — mismo criterio que "Entregado a delivery" en el resto del
+// sistema (el link de reseña se manda recién en ese momento), así que no
+// alcanza con conocer el customerId/productId del link para forjar una
+// valoración de un producto nunca comprado.
+const isEligibleForProductReview = async (customerId, productId) => {
+  const { rows } = await pool.query(
+    `SELECT 1 FROM orders o JOIN order_items oi ON oi.order_id = o.id
+     WHERE o.customer_id = $1 AND oi.product_id = $2 AND o.status = 'Entregado a delivery' LIMIT 1`,
+    [customerId, productId]
+  );
+  return rows.length > 0;
+};
+
+// Valoraciones públicas de un producto en particular — se muestran en su
+// página de detalle (ver ProductReviews.tsx).
+app.get("/api/products/:id/reviews", async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT pr.*, c.first_name, c.paternal_surname FROM product_reviews pr
+     JOIN customers c ON c.id = pr.customer_id
+     WHERE pr.product_id = $1
+     ORDER BY pr.created_at DESC LIMIT 100`,
+    [Number(req.params.id)]
+  );
+  res.json(rows.map(mapProductReview));
+});
+
+// Datos para la página pública del link de reseña
+// (/resena-producto/:customerId/:productId, ver ProductReviewLink.tsx):
+// nombre del cliente y del producto para personalizar el saludo, si ya
+// dejó una valoración antes (para precargar el formulario en modo edición)
+// y si el link es legítimo (eligible) — sin esto último, cualquiera podría
+// abrir el link con un customerId/productId inventado.
+app.get("/api/product-reviews/:customerId/:productId", async (req, res) => {
+  const customerId = Number(req.params.customerId);
+  const productId = Number(req.params.productId);
+  const { rows: customerRows } = await pool.query("SELECT first_name FROM customers WHERE id = $1", [customerId]);
+  const { rows: productRows } = await pool.query("SELECT name, image FROM products WHERE id = $1", [productId]);
+  if (customerRows.length === 0 || productRows.length === 0) {
+    return res.status(404).json({ error: "Link inválido" });
+  }
+  const eligible = await isEligibleForProductReview(customerId, productId);
+  const { rows: existingRows } = await pool.query(
+    "SELECT rating, comment FROM product_reviews WHERE customer_id = $1 AND product_id = $2",
+    [customerId, productId]
+  );
+  res.json({
+    customerFirstName: customerRows[0].first_name,
+    productName: productRows[0].name,
+    productImage: productRows[0].image,
+    eligible,
+    existingReview: existingRows[0] ?? null,
+  });
+});
+
+app.post("/api/product-reviews", async (req, res) => {
+  const customerId = Number(req.body.customerId);
+  const productId = Number(req.body.productId);
+  const { rating, comment } = req.body;
+  if (!Number.isInteger(customerId) || !Number.isInteger(productId)) {
+    return res.status(400).json({ error: "Link inválido" });
+  }
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return res.status(400).json({ error: "La calificación debe ser de 1 a 5 estrellas" });
+  }
+  if (!comment?.trim()) {
+    return res.status(400).json({ error: "Escribe tu comentario" });
+  }
+  if (!(await isEligibleForProductReview(customerId, productId))) {
+    return res.status(403).json({ error: "Solo puedes valorar productos que ya te hayan entregado" });
+  }
+  const { rows } = await pool.query(
+    `INSERT INTO product_reviews (customer_id, product_id, rating, comment)
+     VALUES ($1, $2, $3, $4)
+     ON CONFLICT (customer_id, product_id) DO UPDATE SET rating = EXCLUDED.rating, comment = EXCLUDED.comment, created_at = now()
+     RETURNING id`,
+    [customerId, productId, rating, comment.trim()]
+  );
+  const { rows: withName } = await pool.query(
+    "SELECT pr.*, c.first_name, c.paternal_surname FROM product_reviews pr JOIN customers c ON c.id = pr.customer_id WHERE pr.id = $1",
+    [rows[0].id]
+  );
+  res.status(201).json(mapProductReview(withName[0]));
+});
+
 app.get("/api/products/:id", async (req, res) => {
   const isAdmin = isAuthenticated(req);
   const { rows } = await pool.query(`${PRODUCTS_SELECT} WHERE p.id = $1`, [Number(req.params.id)]);

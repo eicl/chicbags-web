@@ -15,6 +15,7 @@ import NotFound from "./pages/NotFound.tsx";
 import Admin from "./pages/Admin.tsx";
 import Checkout from "./pages/Checkout.tsx";
 import ProductDetail from "./pages/ProductDetail.tsx";
+import ProductReviewLink from "./pages/ProductReviewLink.tsx";
 import CustomerRegister from "./pages/CustomerRegister.tsx";
 import OrderRegister from "./pages/OrderRegister.tsx";
 import OrderRegularization from "./pages/OrderRegularization.tsx";
@@ -41,6 +42,7 @@ const App = () => (
                   <Route path="/" element={<Index />} />
                   <Route path="/catalogo" element={<Catalog />} />
                   <Route path="/producto/:id" element={<ProductDetail />} />
+                  <Route path="/resena-producto/:customerId/:productId" element={<ProductReviewLink />} />
                   <Route path="/checkout" element={<Checkout />} />
                   <Route path="/registro-cliente" element={<CustomerRegister />} />
                   <Route path="/registro-pedido" element={<RequireAuth><OrderRegister /></RequireAuth>} />

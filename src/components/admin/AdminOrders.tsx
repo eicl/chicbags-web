@@ -114,6 +114,18 @@ const SEPARATION_REPORT_STATUSES: OrderStatus[] = [
   "Pendiente de envío en almacén por acumulación",
 ];
 
+// Link de reseña por producto (ver POST /api/product-reviews en
+// server/index.js): el servidor exige que el pedido ya esté "Entregado a
+// delivery" para aceptar la valoración, así que el botón para mandarlo por
+// WhatsApp solo tiene sentido ahí — no tiene caso ofrecerlo antes.
+const buildProductReviewWhatsAppLink = (order: AdminOrder, item: OrderItem) => {
+  const digits = order.customerMobile.replace(/\D/g, "");
+  const phone = digits.startsWith("51") ? digits : `51${digits}`;
+  const reviewUrl = `${window.location.origin}/resena-producto/${order.customerId}/${item.productId}`;
+  const message = `Hola ${order.customerName.split(" ")[0]}, ¿qué te pareció tu ${item.productName}? Déjanos tu reseña acá: ${reviewUrl}`;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+};
+
 // Misma regla que decide si en la fila expandida se muestra el botón
 // "Emitir boleta"/"Reintentar" (vs. el badge de aceptada o el spinner de
 // pendiente) — reusada también para decidir qué filas se pueden marcar por
@@ -1680,6 +1692,7 @@ const AdminOrders = () => {
                                 <th className="text-right py-1.5 font-medium">Cant.</th>
                                 <th className="text-right py-1.5 font-medium">Dcto.</th>
                                 <th className="text-right py-1.5 font-medium">Subtotal</th>
+                                <th className="text-right py-1.5 font-medium">Reseña</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -1713,6 +1726,19 @@ const AdminOrders = () => {
                                     )}
                                   </td>
                                   <td className="py-1.5 text-right font-medium">S/.{item.subtotal.toFixed(2)}</td>
+                                  <td className="py-1.5 text-right">
+                                    {item.productId !== null && order.status === "Entregado a delivery" && (
+                                      <a
+                                        href={buildProductReviewWhatsAppLink(order, item)}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        title="Pedir reseña de este producto por WhatsApp"
+                                        className="inline-flex items-center justify-center p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-muted"
+                                      >
+                                        <MessageCircle className="w-4 h-4" />
+                                      </a>
+                                    )}
+                                  </td>
                                 </tr>
                               ))}
                             </tbody>

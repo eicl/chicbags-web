@@ -462,6 +462,50 @@ export const submitReview = (data: { rating: number; comment: string }): Promise
     body: JSON.stringify(data),
   }).then((res) => handle<Review>(res));
 
+// Valoración de un producto en particular — se muestran en su página de
+// detalle (sección aparte de "reviews", que es una sola por cliente para
+// la tienda en general) y se llenan desde el link público de
+// /resena-producto/:customerId/:productId, sin sesión.
+export interface ProductReview {
+  id: number;
+  customerId: number;
+  customerName: string;
+  productId: number;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
+export const fetchProductReviews = (productId: number): Promise<ProductReview[]> =>
+  fetch(`${API_URL}/products/${productId}/reviews`).then((res) => handle<ProductReview[]>(res));
+
+// Datos para la página del link de reseña: si el link es legítimo
+// (eligible — el cliente sí tiene ese producto en un pedido ya entregado),
+// nombre del cliente/producto para personalizar el saludo, y la
+// valoración ya dejada antes (si la hay), para precargar el formulario.
+export interface ProductReviewLinkData {
+  customerFirstName: string;
+  productName: string;
+  productImage: string;
+  eligible: boolean;
+  existingReview: { rating: number; comment: string } | null;
+}
+
+export const fetchProductReviewLinkData = (customerId: number, productId: number): Promise<ProductReviewLinkData> =>
+  fetch(`${API_URL}/product-reviews/${customerId}/${productId}`).then((res) => handle<ProductReviewLinkData>(res));
+
+export const submitProductReview = (data: {
+  customerId: number;
+  productId: number;
+  rating: number;
+  comment: string;
+}): Promise<ProductReview> =>
+  fetch(`${API_URL}/product-reviews`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  }).then((res) => handle<ProductReview>(res));
+
 export interface OrderItem {
   id: number;
   // null en ítems de un pedido de Regularización que no corresponden a
