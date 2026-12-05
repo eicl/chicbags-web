@@ -63,8 +63,16 @@ const Footer = () => (
         <div>
           <h4 className="text-sm tracking-widest uppercase mb-4 text-muted-foreground">Contacto</h4>
           <ul className="space-y-2 text-sm text-foreground">
-            <li>edwinceslev@gmail.com</li>
-            <li>+51 914104629</li>
+            <li>
+              <a
+                href="https://wa.me/51914104629"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 hover:text-primary transition-colors"
+              >
+                <MessageCircle className="w-4 h-4" /> +51 914104629
+              </a>
+            </li>
           </ul>
         </div>
         <div>
