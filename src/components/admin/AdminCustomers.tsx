@@ -22,6 +22,10 @@ const matchesCustomer = (customer: Customer, query: string) => {
   return [
     String(customer.id), customer.documentNumber, customer.firstName, customer.paternalSurname,
     customer.maternalSurname, customer.mobile, customer.district, customer.province, customer.department,
+    // También calza por los datos de quién recepciona, por si lo que se
+    // busca es esa persona y no el titular de la cuenta.
+    customer.receiverDocumentNumber, customer.receiverFirstName, customer.receiverPaternalSurname,
+    customer.receiverMaternalSurname, customer.receiverMobile,
   ].some((field) => (field ?? "").toLowerCase().includes(q));
 };
 
