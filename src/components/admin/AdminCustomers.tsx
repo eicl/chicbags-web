@@ -78,6 +78,10 @@ const AdminCustomers = () => {
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  // Búsqueda de un cliente ya registrado (por DNI o nombre, mismo criterio
+  // que el buscador del listado de arriba) para autocompletar los datos de
+  // quién recepciona, por si esa persona ya es cliente en el sistema.
+  const [receiverSearchQuery, setReceiverSearchQuery] = useState("");
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["customers"] });
   const onError = (err: unknown) => toast.error(err instanceof Error ? err.message : "Algo salió mal");
@@ -140,6 +144,20 @@ const AdminCustomers = () => {
     setEditingId(null);
     setForm(emptyForm);
     setAttemptedSubmit(false);
+    setReceiverSearchQuery("");
+  };
+
+  const handlePickReceiver = (c: Customer) => {
+    setForm((f) => ({
+      ...f,
+      receiverDocumentType: c.documentType,
+      receiverDocumentNumber: c.documentNumber,
+      receiverFirstName: c.firstName,
+      receiverPaternalSurname: c.paternalSurname,
+      receiverMaternalSurname: c.maternalSurname,
+      receiverMobile: c.mobile,
+    }));
+    setReceiverSearchQuery("");
   };
 
   const handleEdit = (customer: Customer) => {
@@ -170,6 +188,7 @@ const AdminCustomers = () => {
       receiverMaternalSurname: customer.receiverMaternalSurname,
       receiverMobile: customer.receiverMobile,
     });
+    setReceiverSearchQuery("");
   };
 
   const handleCancel = () => {
@@ -177,6 +196,7 @@ const AdminCustomers = () => {
     setEditingId(null);
     setForm(emptyForm);
     setAttemptedSubmit(false);
+    setReceiverSearchQuery("");
   };
 
   // Con DNI, nombres y apellidos se completan solo por la consulta a
@@ -314,6 +334,10 @@ const AdminCustomers = () => {
     if (n) addDistrictMutation.mutate(n);
   };
 
+  const receiverSearchResults = receiverSearchQuery.trim()
+    ? customers.filter((c) => matchesCustomer(c, receiverSearchQuery)).slice(0, 8)
+    : [];
+
   const filteredCustomers = customers.filter((c) => matchesCustomer(c, query));
   const totalPages = Math.max(1, Math.ceil(filteredCustomers.length / PAGE_SIZE));
   const pageCustomers = filteredCustomers.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -440,6 +464,39 @@ const AdminCustomers = () => {
             </div>
             {form.differentReceiver && (
               <>
+                <div className="md:col-span-3 relative">
+                  <label className="text-sm text-muted-foreground mb-1 block">
+                    Buscar cliente ya registrado (por DNI o nombre) para autocompletar
+                  </label>
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Input
+                      value={receiverSearchQuery}
+                      onChange={(e) => setReceiverSearchQuery(e.target.value)}
+                      placeholder="DNI o nombre de quién recepciona..."
+                      className="pl-9"
+                    />
+                  </div>
+                  {receiverSearchQuery.trim() && (
+                    <div className="absolute z-10 mt-1 w-full max-h-56 overflow-y-auto rounded-md border border-border bg-card shadow-md">
+                      {receiverSearchResults.length === 0 ? (
+                        <p className="px-3 py-2 text-sm text-muted-foreground">Ningún cliente coincide.</p>
+                      ) : (
+                        receiverSearchResults.map((c) => (
+                          <button
+                            key={c.id}
+                            type="button"
+                            onClick={() => handlePickReceiver(c)}
+                            className="w-full text-left px-3 py-2 text-sm hover:bg-muted/50 transition-colors border-b border-border last:border-0"
+                          >
+                            <span className="font-medium">{c.firstName} {c.paternalSurname} {c.maternalSurname}</span>
+                            <span className="text-muted-foreground"> · {c.documentType} {c.documentNumber} · {c.mobile}</span>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  )}
+                </div>
                 <div>
                   <label className="text-sm text-muted-foreground mb-1 block">Tipo de documento de quién recepciona</label>
                   <select
