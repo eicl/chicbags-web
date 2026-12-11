@@ -393,8 +393,10 @@ const CustomerRegister = () => {
                 <Input
                   ref={mobileInputRef}
                   value={form.mobile}
-                  onChange={(e) => setForm({ ...form, mobile: e.target.value })}
+                  onChange={(e) => setForm({ ...form, mobile: e.target.value.replace(/\D/g, "").slice(0, 9) })}
                   placeholder="987654321"
+                  inputMode="numeric"
+                  maxLength={9}
                   className={cn("max-w-[12rem]", errorInputClass(hasError("mobile")))}
                 />
                 {!mobileVerificationRequired ? null : mobileVerified ? (
@@ -513,8 +515,10 @@ const CustomerRegister = () => {
                   <label className={errorLabelClass(hasError("receiverMobile"))}>Celular de quién recepciona *</label>
                   <Input
                     value={form.receiverMobile}
-                    onChange={(e) => setForm({ ...form, receiverMobile: e.target.value })}
+                    onChange={(e) => setForm({ ...form, receiverMobile: e.target.value.replace(/\D/g, "").slice(0, 9) })}
                     placeholder="987654321"
+                    inputMode="numeric"
+                    maxLength={9}
                     className={errorInputClass(hasError("receiverMobile"))}
                   />
                 </div>

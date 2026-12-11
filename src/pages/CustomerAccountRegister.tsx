@@ -352,8 +352,10 @@ const CustomerAccountRegister = () => {
                 <Input
                   ref={mobileInputRef}
                   value={form.mobile}
-                  onChange={(e) => setForm({ ...form, mobile: e.target.value })}
+                  onChange={(e) => setForm({ ...form, mobile: e.target.value.replace(/\D/g, "").slice(0, 9) })}
                   placeholder="987654321"
+                  inputMode="numeric"
+                  maxLength={9}
                   className={cn("max-w-[12rem]", errorInputClass(hasError("mobile")))}
                 />
                 {mobileVerified ? (

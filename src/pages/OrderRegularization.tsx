@@ -576,8 +576,10 @@ const OrderRegularization = () => {
                   <label className={errorLabelClass(hasCustomerError("mobile"))}>Celular *</label>
                   <Input
                     value={customerForm.mobile}
-                    onChange={(e) => setCustomerForm({ ...customerForm, mobile: e.target.value })}
+                    onChange={(e) => setCustomerForm({ ...customerForm, mobile: e.target.value.replace(/\D/g, "").slice(0, 9) })}
                     placeholder="987654321"
+                    inputMode="numeric"
+                    maxLength={9}
                     className={errorInputClass(hasCustomerError("mobile"))}
                   />
                 </div>
