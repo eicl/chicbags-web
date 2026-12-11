@@ -106,6 +106,7 @@ const CustomerRegister = () => {
   // lectura para que no se desincronicen del documento. Con Carné de
   // Extranjería/Pasaporte/RUC no hay ese servicio, así que siguen editables.
   const isDniDocument = form.documentType === "DNI";
+  const isReceiverDniDocument = form.receiverDocumentType === "DNI";
   const trimmedMobile = form.mobile.trim();
   const mobileVerified = verifiedMobile !== null && verifiedMobile === trimmedMobile;
   const codeSent = codeSentFor !== null && codeSentFor === trimmedMobile;
@@ -158,6 +159,31 @@ const CustomerRegister = () => {
   const handleDocumentNumberBlur = () => {
     if (form.documentType === "DNI" && DNI_REGEX.test(form.documentNumber.trim())) {
       dniLookupMutation.mutate();
+    }
+  };
+
+  // Mismo autocompletado por DNI, pero para los datos de quién recepciona
+  // (cuando es una persona distinta del titular).
+  const receiverMobileInputRef = useRef<HTMLInputElement>(null);
+  const receiverDniLookupMutation = useMutation({
+    mutationFn: () => lookupDni(form.receiverDocumentNumber.trim()),
+    onSuccess: (r) => {
+      setForm((f) => ({
+        ...f,
+        receiverFirstName: r.firstName,
+        receiverPaternalSurname: r.paternalSurname,
+        receiverMaternalSurname: r.maternalSurname,
+      }));
+      receiverMobileInputRef.current?.focus();
+    },
+    onError: () => {
+      toast.error("No se encontró información para ese DNI, complétalo manualmente");
+      setForm((f) => ({ ...f, receiverFirstName: "", receiverPaternalSurname: "", receiverMaternalSurname: "" }));
+    },
+  });
+  const handleReceiverDocumentNumberBlur = () => {
+    if (form.receiverDocumentType === "DNI" && DNI_REGEX.test(form.receiverDocumentNumber.trim())) {
+      receiverDniLookupMutation.mutate();
     }
   };
 
@@ -481,6 +507,7 @@ const CustomerRegister = () => {
                   <Input
                     value={form.receiverDocumentNumber}
                     onChange={(e) => setForm({ ...form, receiverDocumentNumber: e.target.value })}
+                    onBlur={handleReceiverDocumentNumberBlur}
                     placeholder="12345678"
                     className={errorInputClass(hasError("receiverDocumentNumber"))}
                   />
@@ -490,8 +517,9 @@ const CustomerRegister = () => {
                   <Input
                     value={form.receiverFirstName}
                     onChange={(e) => setForm({ ...form, receiverFirstName: e.target.value })}
+                    readOnly={isReceiverDniDocument}
                     placeholder="Juan Carlos"
-                    className={errorInputClass(hasError("receiverFirstName"))}
+                    className={cn(errorInputClass(hasError("receiverFirstName")), isReceiverDniDocument && "bg-muted/50 cursor-not-allowed")}
                   />
                 </div>
                 <div>
@@ -499,8 +527,9 @@ const CustomerRegister = () => {
                   <Input
                     value={form.receiverPaternalSurname}
                     onChange={(e) => setForm({ ...form, receiverPaternalSurname: e.target.value })}
+                    readOnly={isReceiverDniDocument}
                     placeholder="Pérez"
-                    className={errorInputClass(hasError("receiverPaternalSurname"))}
+                    className={cn(errorInputClass(hasError("receiverPaternalSurname")), isReceiverDniDocument && "bg-muted/50 cursor-not-allowed")}
                   />
                 </div>
                 <div>
@@ -508,12 +537,20 @@ const CustomerRegister = () => {
                   <Input
                     value={form.receiverMaternalSurname}
                     onChange={(e) => setForm({ ...form, receiverMaternalSurname: e.target.value })}
+                    readOnly={isReceiverDniDocument}
                     placeholder="Ramos"
+                    className={cn(isReceiverDniDocument && "bg-muted/50 cursor-not-allowed")}
                   />
+                  {isReceiverDniDocument && (
+                    <p className="mt-1.5 flex items-start gap-1.5 text-xs text-muted-foreground">
+                      <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" /> Se completan automáticamente al ingresar el DNI.
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label className={errorLabelClass(hasError("receiverMobile"))}>Celular de quién recepciona *</label>
                   <Input
+                    ref={receiverMobileInputRef}
                     value={form.receiverMobile}
                     onChange={(e) => setForm({ ...form, receiverMobile: e.target.value.replace(/\D/g, "").slice(0, 9) })}
                     placeholder="987654321"
