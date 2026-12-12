@@ -3911,6 +3911,10 @@ const ROUTE_KEYS = [
   { key: "registro-pedido", prefix: "/registro-pedido", image: "/og-registro-pedido.jpg" },
   { key: "registro-cliente", prefix: "/registro-cliente", image: "/og-registro-cliente.jpg" },
   { key: "catalogo", prefix: "/catalogo", image: "/og-catalogo.jpg" },
+  // Vitrina pública sin precios ni mención a ChicBags (ver ShowcaseCatalog):
+  // reusa la foto del catálogo normal porque no hay una propia sin marca
+  // todavía — reemplazar /og-catalogo.jpg si se necesita una sin el logo.
+  { key: "vitrina", prefix: "/vitrina", image: "/og-catalogo.jpg" },
 ];
 const DEFAULT_ROUTE_KEY = "default";
 const DEFAULT_ROUTE_IMAGE = "/chicBags.jpeg";
@@ -3924,6 +3928,7 @@ const ROUTE_META_ADMIN_INFO = {
   "registro-cliente": { label: "Registro de cliente", path: "/registro-cliente" },
   "regularizacion-separaciones": { label: "Regularización de Separaciones", path: "/regularizacion-separaciones" },
   catalogo: { label: "Catálogo", path: "/catalogo" },
+  vitrina: { label: "Vitrina (sin precios)", path: "/vitrina" },
 };
 
 app.get("/api/route-meta", requireAuth, async (req, res) => {

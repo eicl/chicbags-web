@@ -540,7 +540,8 @@ export const initSchema = async () => {
       ('registro-pedido', 'Registrar pedido - ChicBags', 'Busca al cliente, agrega los productos y registra su pedido.'),
       ('registro-cliente', 'Regístrate como cliente - ChicBags', 'Completa tus datos para que podamos atenderte y coordinar tus envíos.'),
       ('regularizacion-separaciones', 'Regularización de Separaciones - ChicBags', 'Registra pedidos históricos sin descontar stock, con precio editable y registro de cliente si hace falta.'),
-      ('catalogo', 'Catálogo - ChicBags', 'Aquí podrás ver todas nuestras hermosas carteras.')
+      ('catalogo', 'Catálogo - ChicBags', 'Aquí podrás ver todas nuestras hermosas carteras.'),
+      ('vitrina', 'Catálogo', 'Explora nuestra colección completa.')
     ON CONFLICT (route_key) DO NOTHING;
   `);
 
