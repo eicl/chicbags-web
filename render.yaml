@@ -68,3 +68,15 @@ services:
       name: product-images
       mountPath: /opt/render/project/src/public/product-images
       sizeGB: 1
+
+  # Servicio aparte solo para que el link de la vitrina (/vitrina en
+  # chicbags-web) tenga una URL propia que no diga "chicbags" — no sirve
+  # nada más, solo redirige. Ver ShowcaseCatalog.tsx / ShowcaseProductDetail.tsx.
+  - type: static
+    name: ver-catalogo
+    buildCommand: "true"
+    staticPublishPath: ./redirect-ver-catalogo
+    routes:
+      - type: redirect
+        source: /*
+        destination: https://chicbags-web.onrender.com/vitrina
