@@ -19,7 +19,24 @@ const pickDefaultColorIndex = (colors: ProductColor[]) => {
   return inStock[Math.floor(Math.random() * inStock.length)];
 };
 
-const ProductCard = ({ product, isNew = false }: { product: Product; isNew?: boolean }) => {
+interface ProductCardProps {
+  product: Product;
+  isNew?: boolean;
+  // Usados por la vitrina pública sin precios ni compra (ver ShowcaseCatalog):
+  // oculta el precio, el botón de agregar al carrito, y cambia a dónde
+  // apunta la tarjeta al hacer click.
+  hidePrice?: boolean;
+  showAddToCart?: boolean;
+  linkPrefix?: string;
+}
+
+const ProductCard = ({
+  product,
+  isNew = false,
+  hidePrice = false,
+  showAddToCart = true,
+  linkPrefix = "/producto",
+}: ProductCardProps) => {
   const { addToCart } = useCart();
   const colors = sortColors(product.colors ?? []);
   const [selectedColor, setSelectedColor] = useState(() => pickDefaultColorIndex(colors));
@@ -37,7 +54,7 @@ const ProductCard = ({ product, isNew = false }: { product: Product; isNew?: boo
       transition={{ duration: 0.5 }}
       className="group bg-card rounded-lg border border-border shadow-sm overflow-hidden"
     >
-      <Link to={`/producto/${product.id}`}>
+      <Link to={`${linkPrefix}/${product.id}`}>
         <div className="relative aspect-[4/5] overflow-hidden bg-muted">
           <div className="absolute top-3 left-3 z-10 flex flex-col items-start gap-2">
             {isNew && (
@@ -82,7 +99,7 @@ const ProductCard = ({ product, isNew = false }: { product: Product; isNew?: boo
             </span>
           )}
         </div>
-        {colors[selectedColor]?.stock !== 0 && (
+        {showAddToCart && colors[selectedColor]?.stock !== 0 && (
           <button
             type="button"
             onClick={(e) => {
@@ -134,7 +151,7 @@ const ProductCard = ({ product, isNew = false }: { product: Product; isNew?: boo
           <h3 className="font-medium text-foreground mb-1" style={{ fontFamily: "var(--font-display)" }}>{product.name}</h3>
           <p className="text-sm text-muted-foreground mb-2">{product.description}</p>
           <div className="flex items-center justify-between">
-            <p className="text-foreground font-medium">S/.{product.price.toFixed(2)}</p>
+            {hidePrice ? <span /> : <p className="text-foreground font-medium">S/.{product.price.toFixed(2)}</p>}
             {colors[selectedColor] && (
               <p className="text-xs text-muted-foreground">{colors[selectedColor].name}</p>
             )}

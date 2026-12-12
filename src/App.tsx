@@ -24,6 +24,8 @@ import CustomerAccountRegister from "./pages/CustomerAccountRegister.tsx";
 import CustomerLogin from "./pages/CustomerLogin.tsx";
 import CustomerForgotPassword from "./pages/CustomerForgotPassword.tsx";
 import CustomerResetPassword from "./pages/CustomerResetPassword.tsx";
+import ShowcaseCatalog from "./pages/ShowcaseCatalog.tsx";
+import ShowcaseProductDetail from "./pages/ShowcaseProductDetail.tsx";
 
 const queryClient = new QueryClient();
 
@@ -42,6 +44,8 @@ const App = () => (
                   <Route path="/" element={<Index />} />
                   <Route path="/catalogo" element={<Catalog />} />
                   <Route path="/producto/:id" element={<ProductDetail />} />
+                  <Route path="/vitrina" element={<ShowcaseCatalog />} />
+                  <Route path="/vitrina/producto/:id" element={<ShowcaseProductDetail />} />
                   <Route path="/resena-producto/:customerId/:productId" element={<ProductReviewLink />} />
                   <Route path="/checkout" element={<Checkout />} />
                   <Route path="/registro-cliente" element={<CustomerRegister />} />

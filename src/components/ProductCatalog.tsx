@@ -28,7 +28,14 @@ const matchesProduct = (product: Product, query: string) => {
     .some((field) => (field ?? "").toLowerCase().includes(q));
 };
 
-const ProductCatalog = () => {
+interface ProductCatalogProps {
+  // Usados por la vitrina pública sin precios ni compra (ver ShowcaseCatalog).
+  hidePrice?: boolean;
+  showAddToCart?: boolean;
+  linkPrefix?: string;
+}
+
+const ProductCatalog = ({ hidePrice = false, showAddToCart = true, linkPrefix = "/producto" }: ProductCatalogProps = {}) => {
   const { products: allProducts, isLoading, isError } = useProducts();
   const [activeCategory, setActiveCategory] = useState("Todos");
   const [query, setQuery] = useState("");
@@ -55,7 +62,7 @@ const ProductCatalog = () => {
         </h2>
         <div className="w-16 h-1 bg-primary mx-auto mb-4 rounded-full" aria-hidden="true" />
         <p className="text-muted-foreground max-w-md mx-auto">
-          Encuentra las carteras que buscas, al mejor precio del mercado.
+          {hidePrice ? "Encuentra las carteras que buscas." : "Encuentra las carteras que buscas, al mejor precio del mercado."}
         </p>
       </div>
 
@@ -102,7 +109,14 @@ const ProductCatalog = () => {
       {!isLoading && !isError && filtered.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10">
           {filtered.map((product) => (
-            <ProductCard key={product.id} product={product} isNew={newestIds.has(product.id)} />
+            <ProductCard
+              key={product.id}
+              product={product}
+              isNew={newestIds.has(product.id)}
+              hidePrice={hidePrice}
+              showAddToCart={showAddToCart}
+              linkPrefix={linkPrefix}
+            />
           ))}
         </div>
       )}
